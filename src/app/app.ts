@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet, RouterLink } from '@angular/router';
-import { Home } from './home/home';
+
 
 @Component({
   imports: [RouterOutlet, RouterLink],
@@ -15,10 +15,10 @@ import { Home } from './home/home';
       </a>
       <section class="content">
         <router-outlet />
-      </section>
-    </main>
+    </section>
   `
 })
+
 export class App {
   protected readonly title = signal('first-app');
 }

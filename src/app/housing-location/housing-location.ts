@@ -24,3 +24,4 @@ import { RouterLink } from '@angular/router';
 export class HousingLocation {
   housingLocation = input.required<HousingLocationInfo>();
 }
+
