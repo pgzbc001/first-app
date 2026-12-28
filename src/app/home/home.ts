@@ -1,4 +1,3 @@
-
 import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { HousingLocation } from '../housing-location/housing-location';
 import { HousingLocationInfo } from '../housinglocation';
@@ -9,7 +8,6 @@ import { HousingService } from '../housing-service';
   imports: [HousingLocation],
   selector: 'app-home',
   styleUrl: './home.css',
-  // templateUrl: './home.html',
   template:`
      <section>
       <form>

@@ -6,7 +6,6 @@ import { RouterLink } from '@angular/router';
   imports: [RouterLink],
   selector: 'app-housing-location',
   styleUrl: './housing-location.css',
-  // templateUrl: './housing-location.html',
   template:`
     <section class="listing">
       <img
