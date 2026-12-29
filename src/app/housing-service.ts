@@ -6,7 +6,6 @@ import { Observable } from 'rxjs';
 
 @Service()
 export class HousingService {
-
   private http = inject(HttpClient);
 
   url = 'http://localhost:3000/locations';
@@ -22,6 +21,8 @@ export class HousingService {
   }
 
   submitApplication(firstName: string, lastName: string, email: string) {
-    console.log(`Homes application received: firstName: ${firstName}, lastName: ${lastName}, email: ${email}.`);
+    console.log(
+      `Homes application received: firstName: ${firstName}, lastName: ${lastName}, email: ${email}.`,
+    );
   }
 }

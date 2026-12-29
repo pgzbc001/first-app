@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { HousingLocation } from '../housing-location/housing-location';
 import { HousingLocationInfo } from '../housinglocation';
 
@@ -8,8 +8,8 @@ import { HousingService } from '../housing-service';
   imports: [HousingLocation],
   selector: 'app-home',
   styleUrl: './home.css',
-  template:`
-     <section>
+  template: `
+    <section>
       <form>
         <input type="text" placeholder="Filter by city" #filter />
         <button class="primary" type="button" (click)="filterResults(filter.value)">Search</button>
@@ -20,42 +20,33 @@ import { HousingService } from '../housing-service';
         <app-housing-location [housingLocation]="housingLocation" />
       }
     </section>
-  `
+  `,
 })
 export class Home {
+  private housingService: HousingService = inject(HousingService);
   housingLocationList = signal<HousingLocationInfo[]>([]);
-  housingService: HousingService = inject(HousingService);
-  filteredLocationList = signal<HousingLocationInfo[]>([]);
-  // changeDetectorRef: ChangeDetectorRef = inject(ChangeDetectorRef);
+
+  searchText = signal('');
+  filteredLocationList = computed(() => {
+    const keyword = this.searchText().trim().toLowerCase();
+
+    return this.housingLocationList().filter((location) =>
+      location.city.toLowerCase().includes(keyword),
+    );
+  });
+
   constructor() {
-  //  this.housingService
-  //   .getAllHousingLocations()
-  //   .then((housingLocationList: HousingLocationInfo[]) => {
-  //     this.housingLocationList = housingLocationList;
-  //     this.filteredLocationList = housingLocationList;
-  //     this.changeDetectorRef.markForCheck();
-  //   })
     this.housingService.getAllHousingLocations().subscribe({
       next: (data: HousingLocationInfo[]) => {
         this.housingLocationList.set(data);
-        this.filteredLocationList.set(data);
+      },
+      error: (error) => {
+        console.log(`Failed to load housing locations:`, error);
       },
     });
-    // this.changeDetectorRef.markForCheck();
-
   }
 
-  filterResults(text: string) {
-    if (!text) {
-      this.filteredLocationList = this.housingLocationList;
-      return;
-    }
-
-    // this.filteredLocationList = this.housingLocationList.filter((housingLocation) => 
-    //   housingLocation?.city.toLowerCase().includes(text.toLowerCase()),
-    // );
-    this.filteredLocationList.set(this.housingLocationList().filter(housingLocation =>
-      housingLocation?.city.toLowerCase().includes(text.toLowerCase())
-    ));
+  filterResults(text: string): void {
+    this.searchText.set(text);
   }
 }

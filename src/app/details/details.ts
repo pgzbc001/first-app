@@ -3,14 +3,14 @@ import { ActivatedRoute } from '@angular/router';
 import { HousingService } from '../housing-service';
 import { HousingLocationInfo } from '../housinglocation';
 
-import { FormControl, FormGroup, ReactiveFormsModule  } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   imports: [ReactiveFormsModule],
   selector: 'app-details',
   styleUrl: './details.css',
   template: `
-  <article>
+    <article>
       <img
         class="listing-photo"
         [src]="housingLocation()?.photo"
@@ -19,7 +19,9 @@ import { FormControl, FormGroup, ReactiveFormsModule  } from '@angular/forms';
       />
       <section class="listing-description">
         <h2 class="listing-heading">{{ housingLocation()?.name }}</h2>
-        <p class="listing-location">{{ housingLocation()?.city }}, {{ housingLocation()?.state }}</p>
+        <p class="listing-location">
+          {{ housingLocation()?.city }}, {{ housingLocation()?.state }}
+        </p>
       </section>
       <section class="listing-features">
         <h2 class="section-heading">About this housing location</h2>
@@ -48,7 +50,7 @@ export class Details {
   route: ActivatedRoute = inject(ActivatedRoute);
   housingService = inject(HousingService);
 
-  housingLocation = signal<any>(null);
+  housingLocation = signal<HousingLocationInfo | null>(null);
 
   applyForm = new FormGroup({
     firstName: new FormControl(''),
@@ -56,16 +58,16 @@ export class Details {
     email: new FormControl(''),
   });
 
-  // changeDetectorRef: ChangeDetectorRef = inject(ChangeDetectorRef);
-
   constructor() {
-   const housingLocationId = parseInt(this.route.snapshot.params['id'], 10);
-   this.housingService.getHousingLocationById(housingLocationId).subscribe({
-    next: (data: HousingLocationInfo) => {
-      this.housingLocation.set(data);
-    }
-   });
-
+    const housingLocationId = parseInt(this.route.snapshot.params['id'], 10);
+    this.housingService.getHousingLocationById(housingLocationId).subscribe({
+      next: (data: HousingLocationInfo) => {
+        this.housingLocation.set(data);
+      },
+      error: (error) => {
+        console.log(`Failed to load housing locations:`, error);
+      },
+    });
   }
 
   submitApplication() {
@@ -75,5 +77,4 @@ export class Details {
       this.applyForm.value.email ?? '',
     );
   }
-
 }

@@ -6,7 +6,7 @@ import { RouterLink } from '@angular/router';
   imports: [RouterLink],
   selector: 'app-housing-location',
   styleUrl: './housing-location.css',
-  template:`
+  template: `
     <section class="listing">
       <img
         class="listing-photo"
@@ -18,9 +18,8 @@ import { RouterLink } from '@angular/router';
       <p class="listing-location">{{ housingLocation().city }}, {{ housingLocation().state }}</p>
       <a [routerLink]="['/details', housingLocation().id]">Learn More</a>
     </section>
-  `
+  `,
 })
 export class HousingLocation {
   housingLocation = input.required<HousingLocationInfo>();
 }
-
