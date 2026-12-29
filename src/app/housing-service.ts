@@ -1,22 +1,24 @@
-import { Service } from '@angular/core';
+import { Service, inject } from '@angular/core';
 import { HousingLocationInfo } from './housinglocation';
+
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 @Service()
 export class HousingService {
 
+  private http = inject(HttpClient);
+
   url = 'http://localhost:3000/locations';
 
-  async getAllHousingLocations(): Promise<HousingLocationInfo[]> {
-    const data = await fetch(this.url);
-    const dataJson = await data.json();
-    return dataJson ?? [];
+  getAllHousingLocations(): Observable<HousingLocationInfo[]> {
+    const result = this.http.get<HousingLocationInfo[]>(this.url);
+    return result;
   }
 
-  async getHousingLocationById(id: number): Promise<HousingLocationInfo | undefined> {
-    const data = await fetch(`${this.url}/${id}`);
-    const locationJson = await data.json();
-
-    return locationJson ?? {};
+  getHousingLocationById(id: number): Observable<HousingLocationInfo> {
+    const result = this.http.get<HousingLocationInfo>(`${this.url}/${id}`);
+    return result;
   }
 
   submitApplication(firstName: string, lastName: string, email: string) {

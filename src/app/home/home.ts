@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { HousingLocation } from '../housing-location/housing-location';
 import { HousingLocationInfo } from '../housinglocation';
 
@@ -16,25 +16,32 @@ import { HousingService } from '../housing-service';
       </form>
     </section>
     <section class="results">
-      @for (housingLocation of filteredLocationList; track $index) {
+      @for (housingLocation of filteredLocationList(); track $index) {
         <app-housing-location [housingLocation]="housingLocation" />
       }
     </section>
   `
 })
 export class Home {
-  housingLocationList: HousingLocationInfo[] = [];
+  housingLocationList = signal<HousingLocationInfo[]>([]);
   housingService: HousingService = inject(HousingService);
-  filteredLocationList: HousingLocationInfo[] = [];
-  changeDetectorRef: ChangeDetectorRef = inject(ChangeDetectorRef);
+  filteredLocationList = signal<HousingLocationInfo[]>([]);
+  // changeDetectorRef: ChangeDetectorRef = inject(ChangeDetectorRef);
   constructor() {
-   this.housingService
-    .getAllHousingLocations()
-    .then((housingLocationList: HousingLocationInfo[]) => {
-      this.housingLocationList = housingLocationList;
-      this.filteredLocationList = housingLocationList;
-      this.changeDetectorRef.markForCheck();
-    })
+  //  this.housingService
+  //   .getAllHousingLocations()
+  //   .then((housingLocationList: HousingLocationInfo[]) => {
+  //     this.housingLocationList = housingLocationList;
+  //     this.filteredLocationList = housingLocationList;
+  //     this.changeDetectorRef.markForCheck();
+  //   })
+    this.housingService.getAllHousingLocations().subscribe({
+      next: (data: HousingLocationInfo[]) => {
+        this.housingLocationList.set(data);
+        this.filteredLocationList.set(data);
+      },
+    });
+    // this.changeDetectorRef.markForCheck();
 
   }
 
@@ -44,8 +51,11 @@ export class Home {
       return;
     }
 
-    this.filteredLocationList = this.housingLocationList.filter((housingLocation) => 
-      housingLocation?.city.toLowerCase().includes(text.toLowerCase()),
-    );
+    // this.filteredLocationList = this.housingLocationList.filter((housingLocation) => 
+    //   housingLocation?.city.toLowerCase().includes(text.toLowerCase()),
+    // );
+    this.filteredLocationList.set(this.housingLocationList().filter(housingLocation =>
+      housingLocation?.city.toLowerCase().includes(text.toLowerCase())
+    ));
   }
 }
