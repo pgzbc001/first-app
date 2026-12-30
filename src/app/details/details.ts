@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { HousingService } from '../housing-service';
 import { HousingLocationInfo } from '../housinglocation';
 
@@ -48,6 +48,8 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 })
 export class Details {
   route: ActivatedRoute = inject(ActivatedRoute);
+  router: Router = inject(Router);
+
   housingService = inject(HousingService);
 
   housingLocation = signal<HousingLocationInfo | null>(null);
@@ -71,10 +73,19 @@ export class Details {
   }
 
   submitApplication() {
-    this.housingService.submitApplication(
-      this.applyForm.value.firstName ?? '',
-      this.applyForm.value.lastName ?? '',
-      this.applyForm.value.email ?? '',
-    );
+    this.housingService
+      .submitApplication(
+        this.applyForm.value.firstName ?? '',
+        this.applyForm.value.lastName ?? '',
+        this.applyForm.value.email ?? '',
+      )
+      .subscribe({
+        next: (response) => {
+          this.router.navigate(['']);
+        },
+        error: (error) => {
+          console.error('POST failed:', error);
+        },
+      });
   }
 }

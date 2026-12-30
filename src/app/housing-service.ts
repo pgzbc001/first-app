@@ -1,5 +1,6 @@
 import { Service, inject } from '@angular/core';
 import { HousingLocationInfo } from './housinglocation';
+import { Userinfo } from './userinfo';
 
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -24,9 +25,13 @@ export class HousingService {
     return result;
   }
 
-  submitApplication(firstName: string, lastName: string, email: string) {
-    console.log(
-      `Homes application received: firstName: ${firstName}, lastName: ${lastName}, email: ${email}.`,
-    );
+  submitApplication(firstName: string, lastName: string, mail: string) {
+    const body: Userinfo = {
+      firstName,
+      lastName,
+      mail,
+    };
+    const result = this.http.post(`${this.basicUrl}/locations`, body);
+    return result;
   }
 }
